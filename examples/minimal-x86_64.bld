@@ -1,0 +1,19 @@
+# Minimal bootable QNX 8.0 image for x86_64 (BIOS).
+# Adapted from the mkifs example in the QNX 8.0 Neutrino Utilities
+# Reference (qnx.com). No host files are required to parse this file;
+# the validator only checks that the listed host files exist when asked.
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot
+    procnto-smp-instr
+}
+[+script] .script = {
+    devc-con -n9 &
+    reopen /dev/con1
+    [+session] esh &
+}
+libc.so
+libgcc_s.so.1
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+devc-con
+esh

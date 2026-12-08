@@ -1,0 +1,15 @@
+# INTENTIONALLY BROKEN buildfile — demo input for the validator.
+# Do not use this to build a real image. It contains:
+#  1. split attribute brackets ([uid=5] [gid=5]) — must be one bracket
+#  2. a .bootstrap with no startup/procnto
+#  3. a duplicate target path (libc.so twice)
+#  4. an unknown attribute (frobnicate)
+#  5. a world-writable file in the image
+[virtual=x86_64,bios] .bootstrap = {
+    PATH=/proc/boot
+}
+[uid=5] [gid=5] foo
+[frobnicate=1] bar
+[perms=0777] secret.txt
+libc.so
+libc.so
