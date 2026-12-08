@@ -112,13 +112,16 @@ def fix_text(text, diagnostics):
 # ---------------------------------------------------------------------------
 
 
-def _load(path, host_root=None):
+def _load(path, host_root=None, size_budget_bytes=None):
     try:
         buildfile = parse_buildfile_file(path)
     except (ParseError, OSError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return None, None
-    return buildfile, validate(buildfile, host_root=host_root)
+    kwargs = {"host_root": host_root}
+    if size_budget_bytes is not None:
+        kwargs["size_budget_bytes"] = size_budget_bytes
+    return buildfile, validate(buildfile, **kwargs)
 
 
 def _print_diagnostics(diags):
@@ -131,7 +134,8 @@ def _print_diagnostics(diags):
 
 
 def cmd_check(args):
-    buildfile, diags = _load(args.buildfile, host_root=args.host_root)
+    buildfile, diags = _load(args.buildfile, host_root=args.host_root,
+                             size_budget_bytes=args.budget)
     if buildfile is None:
         return 2
     _print_diagnostics(diags)

@@ -48,6 +48,17 @@ class TestCliCheck(unittest.TestCase):
         code, _, _ = _run_cli(["check", "/nonexistent/file.bld"])
         self.assertEqual(code, 2)
 
+    def test_check_budget_flag_is_honored(self):
+        # --budget must reach the validator: a 217-byte estimate must
+        # trip image-over-budget against a 10-byte budget.
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "libc.so"), "w") as handle:
+                handle.write("x" * 100)
+            code, out, _ = _run_cli([
+                "check", os.path.join(EXAMPLES, "minimal-x86_64.bld"),
+                "--host-root", tmp, "--budget", "10"])
+            self.assertIn("image-over-budget", out)
+
 
 class TestCliFix(unittest.TestCase):
     def test_fix_merges_split_brackets(self):
